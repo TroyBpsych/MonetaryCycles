@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The 50-Year Financial Pattern — 4-Wave Sequence</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --amber: #EF9F27; --amber-light: #FAEEDA; --amber-dark: #633806;
+    --blue: #378ADD; --blue-light: #E6F1FB; --blue-dark: #042C53;
+    --green: #1D9E75; --green-light: #E1F5EE; --green-dark: #04342C;
+    --purple: #7F77DD; --purple-light: #EEEDFE; --purple-dark: #26215C;
+    --gray: #5F5E5A; --gray-light: #F1EFE8; --gray-border: #D3D1C7;
+    --red: #E24B4A;
+    --text: #1a1a18; --text-muted: #5F5E5A; --text-hint: #888780;
+    --bg: #ffffff; --bg-surface: #F8F7F4; --bg-card: #ffffff;
+    --border: #E2E0D8; --border-strong: #C8C6BE;
+    --radius: 10px; --radius-lg: 14px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.05);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --text: #e8e6de; --text-muted: #a09e96; --text-hint: #706e68;
+      --bg: #1c1b18; --bg-surface: #242320; --bg-card: #2a2926;
+      --border: #38362f; --border-strong: #4a4840;
+      --amber-light: #2a1e0a; --blue-light: #0a1829; --green-light: #061a12; --purple-light: #100f2a; --gray-light: #1e1d1a;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    font-size: 15px; line-height: 1.6;
+    background: var(--bg-surface); color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .doc-header {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 0 24px;
+  }
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+  .doc-header .eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-hint); margin-bottom: 8px;
+  }
+  .doc-header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .doc-header .subtitle { font-size: 15px; color: var(--text-muted); max-width: 560px; line-height: 1.5; }
+  .doc-header .meta {
+    display: flex; gap: 20px; margin-top: 16px; flex-wrap: wrap;
+    font-size: 12px; color: var(--text-hint);
+  }
+  .meta-item { display: flex; align-items: center; gap: 5px; }
+
+  /* ── Nav tabs ── */
+  .nav-tabs {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-tabs .container { display: flex; gap: 0; overflow-x: auto; }
+  .tab-btn {
+    padding: 12px 18px; font-size: 13px; font-weight: 500;
+    color: var(--text-muted); background: none; border: none;
+    border-bottom: 2px solid transparent; cursor: pointer;
+    white-space: nowrap; transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--text); }
+
+  /* ── Main content ── */
+  .main { padding: 32px 0; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .metric-card {
+    background: var(--bg-surface);
+    border-radius: var(--radius); padding: 14px 16px;
+  }
+  .metric-label { font-size: 11px; color: var(--text-hint); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .metric-value { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+
+  /* ── Wave pills ── */
+  .wave-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+  .wave-pill {
+    padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 500;
+    border: 1.5px solid var(--border-strong); background: var(--bg-surface);
+    color: var(--text-muted); cursor: pointer; transition: all 0.15s;
+  }
+  .wave-pill:hover { border-color: var(--border-strong); color: var(--text); }
+  .wave-pill[data-wave="1"].active { background: var(--amber-light); border-color: var(--amber); color: var(--amber-dark); }
+  .wave-pill[data-wave="2"].active { background: var(--blue-light); border-color: var(--blue); color: var(--blue-dark); }
+  .wave-pill[data-wave="3"].active { background: var(--green-light); border-color: var(--green); color: var(--green-dark); }
+  .wave-pill[data-wave="4"].active { background: var(--purple-light); border-color: var(--purple); color: var(--purple-dark); }
+
+  /* ── Wave detail ── */
+  .wave-detail { display: none; }
+  .wave-detail.active { display: block; }
+  .wave-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .wave-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .status-badge {
+    font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 20px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .wave-desc { font-size: 14px; color: var(--text-muted); line-height: 1.65; margin-bottom: 16px; }
+
+  .trigger-box {
+    border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px;
+    font-size: 13px; line-height: 1.55;
+    border-left: 3px solid;
+  }
+  .trigger-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; }
+
+  .asset-list { display: flex; flex-direction: column; gap: 10px; }
+  .asset-row { display: flex; align-items: center; gap: 12px; }
+  .asset-name { font-size: 13px; font-weight: 500; min-width: 160px; }
+  .asset-bar-bg { flex: 1; height: 7px; background: var(--bg-surface); border-radius: 4px; overflow: hidden; }
+  .asset-bar { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+  .asset-label { font-size: 12px; color: var(--text-muted); min-width: 160px; text-align: right; }
+
+  .signal-box { border-radius: var(--radius); padding: 12px 14px; margin-top: 16px; font-size: 13px; line-height: 1.55; }
+  .signal-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; }
+
+  /* ── History table ── */
+  .history-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .hist-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+  }
+  .hist-card.current { border-color: var(--amber); }
+  .hist-year { font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+  .hist-event { font-size: 11px; color: var(--text-hint); margin-bottom: 10px; line-height: 1.4; }
+  .hist-stats { display: flex; justify-content: space-between; }
+  .hist-stat label { font-size: 10px; color: var(--text-hint); display: block; }
+  .hist-stat .val { font-size: 14px; font-weight: 700; }
+
+  /* ── Timeline ── */
+  .scenario-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .scen-btn {
+    padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 500;
+    border: 1px solid var(--border-strong); background: var(--bg-surface);
+    color: var(--text-muted); cursor: pointer; transition: all 0.15s;
+  }
+  .scen-btn.active { background: var(--bg-card); border-color: var(--border-strong); color: var(--text); box-shadow: var(--shadow); }
+  .scen-btn:hover { color: var(--text); }
+
+  .tl-cards { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .tl-row {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    justify-content: space-between;
+  }
+  .tl-left { display: flex; align-items: center; gap: 10px; }
+  .tl-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .tl-name { font-size: 14px; font-weight: 600; }
+  .tl-dates { font-size: 12px; color: var(--text-muted); }
+  .tl-right { text-align: right; }
+  .tl-peak-label { font-size: 10px; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.05em; }
+  .tl-peak { font-size: 14px; font-weight: 700; }
+  .tl-key { font-size: 12px; color: var(--text-muted); margin-top: 4px; width: 100%; }
+
+  /* ── Chart wrappers ── */
+  .chart-wrap { position: relative; width: 100%; margin: 16px 0; }
+
+  /* ── Legend ── */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── Disclaimer ── */
+  .disclaimer {
+    background: var(--gray-light); border-radius: var(--radius);
+    padding: 12px 14px; margin-top: 20px;
+    font-size: 12px; color: var(--text-muted); line-height: 1.6;
+    border-left: 3px solid var(--gray-border);
+  }
+
+  /* ── Section headings ── */
+  .section-heading { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-hint); margin-bottom: 12px; }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border); background: var(--bg-card);
+    padding: 20px 0; margin-top: 40px;
+    font-size: 12px; color: var(--text-hint); text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .doc-header h1 { font-size: 22px; }
+    .wave-title { font-size: 17px; }
+    .asset-name { min-width: 110px; }
+    .asset-label { display: none; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="doc-header">
+  <div class="container">
+    <div class="eyebrow">Financial Analysis — April 2026</div>
+    <h1>The 50-Year Financial Pattern</h1>
+    <p class="subtitle">A 4-wave sequence that has played out in 1973, 1978, and 2008 — and may be repeating now. Based on the video transcript analysis.</p>
+    <div class="meta">
+      <div class="meta-item">Based on: <strong>The 50-Year Financial Turning Point</strong> (video transcript)</div>
+      <div class="meta-item">Pattern trigger: <strong>Gold -25% during global crisis</strong></div>
+      <div class="meta-item">Current status: <strong>Wave 1 active — April 2026</strong></div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <div class="container">
+    <button class="tab-btn active" onclick="showSection('overview', this)">Overview</button>
+    <button class="tab-btn" onclick="showSection('waves', this)">4 Waves</button>
+    <button class="tab-btn" onclick="showSection('timeline', this)">Projected Timeline</button>
+    <button class="tab-btn" onclick="showSection('history', this)">Historical Cycles</button>
+    <button class="tab-btn" onclick="showSection('portfolio', this)">Portfolio Implications</button>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="container">
+
+    <!-- ══ OVERVIEW ══ -->
+    <div id="sec-overview" class="section active">
+      <div class="card-grid">
+        <div class="metric-card"><div class="metric-label">Pattern occurrences</div><div class="metric-value" style="color:var(--amber)">4 of 4</div></div>
+        <div class="metric-card"><div class="metric-label">Gold drawdown (avg)</div><div class="metric-value" style="color:var(--red)">−27%</div></div>
+        <div class="metric-card"><div class="metric-label">Avg gold rally after</div><div class="metric-value" style="color:var(--green)">+199%</div></div>
+        <div class="metric-card"><div class="metric-label">Current wave</div><div class="metric-value" style="color:var(--purple)">Wave 1</div></div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">What just happened</div>
+        <p style="font-size:14px;color:var(--text-muted);line-height:1.7;margin-bottom:14px;">In late February 2026, gold was at all-time highs (~$5,600/oz). When the Iran War began and the Strait of Hormuz closed, gold did the opposite of what analysts expected — it dropped 25% to $4,100 on March 23rd. This is the pattern trigger.</p>
+        <p style="font-size:14px;color:var(--text-muted);line-height:1.7;">Gold has since rebounded to ~$4,700. But according to this analysis, gold's recovery is not the real story — it is the signal that a specific multi-wave repricing sequence across all major asset classes has begun.</p>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">The mechanism</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+          <div style="padding:14px;background:var(--bg-surface);border-radius:var(--radius);border-left:3px solid var(--amber);">
+            <div style="font-size:12px;font-weight:700;color:var(--amber);margin-bottom:6px;">Why gold drops first</div>
+            <div style="font-size:13px;color:var(--text-muted);line-height:1.5;">Countries sell gold and assets to raise dollars for oil payments. Forced liquidations drive the drop — not a change in gold's fundamentals.</div>
+          </div>
+          <div style="padding:14px;background:var(--bg-surface);border-radius:var(--radius);border-left:3px solid var(--blue);">
+            <div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:6px;">Why the dollar strengthens first</div>
+            <div style="font-size:13px;color:var(--text-muted);line-height:1.5;">Oil is priced in dollars. A supply shock forces every country to acquire more dollars — driving demand even as underlying fiscal math deteriorates.</div>
+          </div>
+          <div style="padding:14px;background:var(--bg-surface);border-radius:var(--radius);border-left:3px solid var(--red);">
+            <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:6px;">The fiscal math problem</div>
+            <div style="font-size:13px;color:var(--text-muted);line-height:1.5;">True interest expense (Social Security + Medicare + debt service) hit 104% of federal tax revenue as of February 2026 — before a recession even started.</div>
+          </div>
+          <div style="padding:14px;background:var(--bg-surface);border-radius:var(--radius);border-left:3px solid var(--purple);">
+            <div style="font-size:12px;font-weight:700;color:var(--purple);margin-bottom:6px;">Why printing is inevitable</div>
+            <div style="font-size:13px;color:var(--text-muted);line-height:1.5;">The Fed chose money printing in 1973, 2008, and 2020. It's the only option that avoids immediate collapse — even though it worsens the long-term problem.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">The sequence at a glance</div>
+        <div class="chart-wrap" style="height:220px;">
+          <canvas id="overviewChart" role="img" aria-label="Line chart showing the relative performance sequence: gold moves first, followed by dollar weakening, then hard assets, then Bitcoin and risk assets">Asset sequence: Gold leads, dollar peaks then falls, hard assets follow, Bitcoin/risk assets surge last.</canvas>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-swatch" style="background:var(--amber)"></div>Gold (Wave 1)</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:var(--blue)"></div>Dollar index (Wave 2)</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:var(--green)"></div>Hard assets (Wave 3)</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:var(--purple)"></div>Risk assets / Bitcoin (Wave 4)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ WAVES ══ -->
+    <div id="sec-waves" class="section">
+      <div class="wave-nav">
+        <button class="wave-pill active" data-wave="1" onclick="showWave(1)">Wave 1 — Gold & Commodities</button>
+        <button class="wave-pill" data-wave="2" onclick="showWave(2)">Wave 2 — Dollar Weakens</button>
+        <button class="wave-pill" data-wave="3" onclick="showWave(3)">Wave 3 — Hard Assets</button>
+        <button class="wave-pill" data-wave="4" onclick="showWave(4)">Wave 4 — Risk Assets</button>
+      </div>
+
+      <div id="wave-1" class="wave-detail active card">
+        <div class="wave-header">
+          <div class="wave-title">Wave 1 — Gold & Commodities</div>
+          <div class="status-badge" style="background:var(--amber-light);color:var(--amber-dark);">NOW — Active</div>
+        </div>
+        <p class="wave-desc">Gold is the market's smoke detector for monetary debasement. Before the Fed announces anything, smart money — central banks, sovereign wealth funds, institutional allocators — starts buying. They see the same fiscal math breaking down and position early.</p>
+        <div class="trigger-box" style="background:var(--amber-light);border-color:var(--amber);">
+          <div class="trigger-label" style="color:var(--amber-dark);">Trigger condition</div>
+          Gold drops 25%+ during a major global crisis, then rebounds. Gold bottomed March 23rd at $4,100. Already back above $4,700 and climbing.
+        </div>
+        <div class="section-heading">Asset moves (relative strength)</div>
+        <div class="asset-list">
+          <div class="asset-row"><span class="asset-name">Gold</span><div class="asset-bar-bg"><div class="asset-bar" style="width:92%;background:var(--amber)"></div></div><span class="asset-label">+92% avg after trigger</span></div>
+          <div class="asset-row"><span class="asset-name">Oil & energy</span><div class="asset-bar-bg"><div class="asset-bar" style="width:78%;background:var(--amber)"></div></div><span class="asset-label">Supply shock prices</span></div>
+          <div class="asset-row"><span class="asset-name">Industrial metals</span><div class="asset-bar-bg"><div class="asset-bar" style="width:55%;background:var(--amber)"></div></div><span class="asset-label">Dollar-priced scarcity</span></div>
+          <div class="asset-row"><span class="asset-name">Agriculture</span><div class="asset-bar-bg"><div class="asset-bar" style="width:40%;background:var(--amber)"></div></div><span class="asset-label">Energy costs flow through</span></div>
+        </div>
+        <div class="signal-box" style="background:var(--amber-light);border:1px solid #EF9F2740;">
+          <div class="signal-label" style="color:var(--amber-dark);">Current signal</div>
+          Central banks bought 700+ tons of gold in 2025. China has been buying for 15 straight months. Foreign central banks dumped $82B in US treasuries in a single month — lowest holdings since 2012.
+        </div>
+      </div>
+
+      <div id="wave-2" class="wave-detail card">
+        <div class="wave-header">
+          <div class="wave-title">Wave 2 — The Dollar Weakens</div>
+          <div class="status-badge" style="background:var(--blue-light);color:var(--blue-dark);">APPROACHING — Dollar still strong</div>
+        </div>
+        <p class="wave-desc">The dollar paradoxically strengthens first because every country needs dollars to pay for oil. They sell bonds and equities to raise those dollars — desperation, not confidence. But every dollar raised by selling US treasuries makes the debt math worse, intensifying the pressure to print.</p>
+        <div class="trigger-box" style="background:var(--blue-light);border-color:var(--blue);">
+          <div class="trigger-label" style="color:var(--blue-dark);">Trigger condition</div>
+          Fed begins easing or restarts QE to cover fiscal obligations. Dollar rolls over from strength. Foreign treasury selling accelerates.
+        </div>
+        <div class="section-heading">Asset moves (relative strength)</div>
+        <div class="asset-list">
+          <div class="asset-row"><span class="asset-name">Dollar index (DXY)</span><div class="asset-bar-bg"><div class="asset-bar" style="width:22%;background:var(--red)"></div></div><span class="asset-label">−15 to −25% (rolls over)</span></div>
+          <div class="asset-row"><span class="asset-name">Gold (accelerates)</span><div class="asset-bar-bg"><div class="asset-bar" style="width:75%;background:var(--blue)"></div></div><span class="asset-label">Reprices in weaker USD</span></div>
+          <div class="asset-row"><span class="asset-name">Commodities broadly</span><div class="asset-bar-bg"><div class="asset-bar" style="width:65%;background:var(--blue)"></div></div><span class="asset-label">Dollar weakness amplifies</span></div>
+          <div class="asset-row"><span class="asset-name">EM currencies</span><div class="asset-bar-bg"><div class="asset-bar" style="width:30%;background:var(--blue)"></div></div><span class="asset-label">Relief from dollar pressure</span></div>
+        </div>
+        <div class="signal-box" style="background:var(--blue-light);border:1px solid #378ADD40;">
+          <div class="signal-label" style="color:var(--blue-dark);">Current signal</div>
+          DXY above 108 — strong. In 2008 and 2020, the dollar was strong going INTO the crisis too. The policy response is what brings it back down. Oil consumption approaching the 3% of GDP threshold (~$120/barrel) that has caused every recession in 55 years.
+        </div>
+      </div>
+
+      <div id="wave-3" class="wave-detail card">
+        <div class="wave-header">
+          <div class="wave-title">Wave 3 — Hard Assets Reprice</div>
+          <div class="status-badge" style="background:var(--green-light);color:var(--green-dark);">COMING — Position ahead of it</div>
+        </div>
+        <p class="wave-desc">Once inflation is running and the dollar is weakening, investors move beyond gold looking for assets with real-world scarcity that generate income. Real estate didn't get more valuable after 2008 — the currency it was priced in got weaker. The same mechanism drove 1970s real estate performance.</p>
+        <div class="trigger-box" style="background:var(--green-light);border-color:var(--green);">
+          <div class="trigger-label" style="color:var(--green-dark);">Trigger condition</div>
+          Inflation confirmed running above expectations. Institutional capital rotates into inflation-protective real assets. Dollar in confirmed downtrend.
+        </div>
+        <div class="section-heading">Asset moves (relative strength)</div>
+        <div class="asset-list">
+          <div class="asset-row"><span class="asset-name">Mining & energy stocks</span><div class="asset-bar-bg"><div class="asset-bar" style="width:95%;background:var(--green)"></div></div><span class="asset-label">Revenue rises, debt fixed</span></div>
+          <div class="asset-row"><span class="asset-name">Real estate</span><div class="asset-bar-bg"><div class="asset-bar" style="width:85%;background:var(--green)"></div></div><span class="asset-label">1970s & post-2008 playbook</span></div>
+          <div class="asset-row"><span class="asset-name">Infrastructure plays</span><div class="asset-bar-bg"><div class="asset-bar" style="width:60%;background:var(--green)"></div></div><span class="asset-label">Real assets, inflation-linked</span></div>
+          <div class="asset-row"><span class="asset-name">Farmland / timberland</span><div class="asset-bar-bg"><div class="asset-bar" style="width:50%;background:var(--green)"></div></div><span class="asset-label">Productive scarcity</span></div>
+        </div>
+        <div class="signal-box" style="background:var(--green-light);border:1px solid #1D9E7540;">
+          <div class="signal-label" style="color:var(--green-dark);">Historical precedent</div>
+          Post-2008: real estate ran for a full decade — not because the economy was great, but because the dollars used to price it got weaker every year. Real estate was also the best-performing asset class of the 1970s — not despite inflation, but because of it.
+        </div>
+      </div>
+
+      <div id="wave-4" class="wave-detail card">
+        <div class="wave-header">
+          <div class="wave-title">Wave 4 — Liquidity Wave & Risk Assets</div>
+          <div class="status-badge" style="background:var(--purple-light);color:var(--purple-dark);">FINAL WAVE — Biggest moves</div>
+        </div>
+        <p class="wave-desc">The final and most explosive wave. Liquidity floods the entire financial system, lifting equities broadly — but the biggest winners are the assets hardest to produce. You can print more dollars. You cannot print more Bitcoin. Fixed at 21 million, no central bank can dilute it.</p>
+        <div class="trigger-box" style="background:var(--purple-light);border-color:var(--purple);">
+          <div class="trigger-label" style="color:var(--purple-dark);">Trigger condition</div>
+          Fed balance sheet expansion fully underway. Dollar in confirmed sustained downtrend. Liquidity surging through the system. Risk appetite returning.
+        </div>
+        <div class="section-heading">Asset moves (relative strength)</div>
+        <div class="asset-list">
+          <div class="asset-row"><span class="asset-name">Bitcoin</span><div class="asset-bar-bg"><div class="asset-bar" style="width:100%;background:var(--purple)"></div></div><span class="asset-label">2020: $6k → $100k+</span></div>
+          <div class="asset-row"><span class="asset-name">Tech / growth equities</span><div class="asset-bar-bg"><div class="asset-bar" style="width:72%;background:var(--purple)"></div></div><span class="asset-label">Liquidity lifts valuations</span></div>
+          <div class="asset-row"><span class="asset-name">Broad equities (S&P)</span><div class="asset-bar-bg"><div class="asset-bar" style="width:55%;background:var(--purple)"></div></div><span class="asset-label">Rising tide effect</span></div>
+          <div class="asset-row"><span class="asset-name">Long-duration bonds</span><div class="asset-bar-bg"><div class="asset-bar" style="width:15%;background:var(--red)"></div></div><span class="asset-label">Destroyed by inflation</span></div>
+        </div>
+        <div class="signal-box" style="background:var(--purple-light);border:1px solid #7F77DD40;">
+          <div class="signal-label" style="color:var(--purple-dark);">Key insight</div>
+          Bitcoin was literally born in January 2009 — months after the Fed started printing in 2008. After the 2020 printing cycle, the Fed expanded its balance sheet by trillions and BTC ran from ~$6,000 to over $100,000. That is not coincidence — it is the sequence playing out.
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TIMELINE ══ -->
+    <div id="sec-timeline" class="section">
+      <div class="card">
+        <div class="section-heading">Scenario selector</div>
+        <div class="scenario-btns">
+          <button class="scen-btn" onclick="setScenario('fast', this)">Fast — like 1978 (~12 months)</button>
+          <button class="scen-btn active" onclick="setScenario('base', this)">Base — like 2008 (~24–30 months)</button>
+          <button class="scen-btn" onclick="setScenario('slow', this)">Slow — like 1973 (~36 months)</button>
+        </div>
+        <div class="chart-wrap" style="height:240px;">
+          <canvas id="tlChart" role="img" aria-label="Horizontal bar chart showing projected months for each of the 4 waves under the selected scenario">Timeline gantt chart for the 4-wave sequence.</canvas>
+        </div>
+        <div class="legend" style="margin-top:10px;">
+          <div class="legend-item"><div class="legend-swatch" style="background:var(--amber)"></div>Wave 1 — Gold</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:var(--blue)"></div>Wave 2 — Dollar</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:var(--green)"></div>Wave 3 — Hard assets</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:var(--purple)"></div>Wave 4 — Risk/Bitcoin</div>
+        </div>
+        <div id="tl-cards" class="tl-cards"></div>
+      </div>
+      <div class="disclaimer">
+        <strong>Important:</strong> These projections are derived from the historical average of the 3 prior cycles (1973, 1978, 2008) as described in the source video. They are not financial forecasts. Actual timing depends on Fed policy decisions, geopolitical developments, oil supply resolution, and fiscal conditions. All waves can and do overlap — the bars represent the primary momentum window for each wave, not clean on/off dates.
+      </div>
+    </div>
+
+    <!-- ══ HISTORY ══ -->
+    <div id="sec-history" class="section">
+      <div class="history-grid">
+        <div class="hist-card">
+          <div class="hist-year" style="color:var(--amber)">1973</div>
+          <div class="hist-event">OPEC oil embargo & Yom Kippur War</div>
+          <div class="hist-stats">
+            <div class="hist-stat"><label>Gold drop</label><div class="val" style="color:var(--red)">−29%</div></div>
+            <div class="hist-stat"><label>Rally after</label><div class="val" style="color:var(--green)">+117%</div></div>
+            <div class="hist-stat"><label>Duration</label><div class="val">15 mo.</div></div>
+          </div>
+        </div>
+        <div class="hist-card">
+          <div class="hist-year" style="color:var(--amber)">1978</div>
+          <div class="hist-event">Iranian Revolution & Shah regime collapse</div>
+          <div class="hist-stats">
+            <div class="hist-stat"><label>Gold drop</label><div class="val" style="color:var(--red)">−22%</div></div>
+            <div class="hist-stat"><label>Rally after</label><div class="val" style="color:var(--green)">+300%</div></div>
+            <div class="hist-stat"><label>Duration</label><div class="val">12 mo.</div></div>
+          </div>
+        </div>
+        <div class="hist-card">
+          <div class="hist-year" style="color:var(--amber)">2008</div>
+          <div class="hist-event">Global financial crisis & Bear Stearns collapse</div>
+          <div class="hist-stats">
+            <div class="hist-stat"><label>Gold drop</label><div class="val" style="color:var(--red)">−34%</div></div>
+            <div class="hist-stat"><label>Rally after</label><div class="val" style="color:var(--green)">+180%</div></div>
+            <div class="hist-stat"><label>Duration</label><div class="val">36 mo.</div></div>
+          </div>
+        </div>
+        <div class="hist-card current">
+          <div class="hist-year" style="color:var(--amber)">2026</div>
+          <div class="hist-event">Iran War & Strait of Hormuz closure</div>
+          <div class="hist-stats">
+            <div class="hist-stat"><label>Gold drop</label><div class="val" style="color:var(--red)">−25%</div></div>
+            <div class="hist-stat"><label>Rally est.</label><div class="val" style="color:var(--amber)">TBD</div></div>
+            <div class="hist-stat"><label>Duration</label><div class="val">Active</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">Gold price behavior across all 4 episodes (indexed to 100 at drop)</div>
+        <div class="chart-wrap" style="height:280px;">
+          <canvas id="histChart" role="img" aria-label="Line chart comparing gold price performance after each of the 4 historical trigger events, indexed to 100 at the drop point">Historical comparison: 1978 had the fastest and largest recovery (+300%), 2008 was the slowest (+180% over 3 years), 1973 was in the middle (+117% over 15 months).</canvas>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-swatch" style="background:#888780"></div>1973 (+117%)</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:var(--blue)"></div>1978 (+300%)</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:var(--green)"></div>2008 (+180%)</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:var(--amber)"></div>2026 (active)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">2008 wave sequence — actual timing</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+          <div style="padding:12px;background:var(--bg-surface);border-radius:var(--radius);text-align:center;">
+            <div style="font-size:11px;color:var(--text-hint);margin-bottom:4px;">Wave 1 bottom</div>
+            <div style="font-size:16px;font-weight:700;color:var(--amber)">Oct 2008</div>
+            <div style="font-size:12px;color:var(--text-muted)">Gold bottoms</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-surface);border-radius:var(--radius);text-align:center;">
+            <div style="font-size:11px;color:var(--text-hint);margin-bottom:4px;">Wave 2 pivot</div>
+            <div style="font-size:16px;font-weight:700;color:var(--blue)">Mar 2009</div>
+            <div style="font-size:12px;color:var(--text-muted)">S&P bottoms (5 mo. lag)</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-surface);border-radius:var(--radius);text-align:center;">
+            <div style="font-size:11px;color:var(--text-hint);margin-bottom:4px;">Wave 3 bottom</div>
+            <div style="font-size:16px;font-weight:700;color:var(--green)">2011</div>
+            <div style="font-size:12px;color:var(--text-muted)">Real estate bottoms</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-surface);border-radius:var(--radius);text-align:center;">
+            <div style="font-size:11px;color:var(--text-hint);margin-bottom:4px;">Wave 4 peak</div>
+            <div style="font-size:16px;font-weight:700;color:var(--purple)">2012+</div>
+            <div style="font-size:12px;color:var(--text-muted)">Each wave lagged the last</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PORTFOLIO ══ -->
+    <div id="sec-portfolio" class="section">
+      <div class="card" style="border-left:3px solid var(--red);border-radius:0 var(--radius-lg) var(--radius-lg) 0;">
+        <div class="section-heading">What doesn't work in this environment</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+          <div style="padding:12px;background:var(--bg-surface);border-radius:var(--radius);">
+            <div style="font-size:13px;font-weight:600;color:var(--red);margin-bottom:4px;">Long-duration bonds</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">Destroyed when inflation runs. Fixed income loses real value as purchasing power erodes.</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-surface);border-radius:var(--radius);">
+            <div style="font-size:13px;font-weight:600;color:var(--red);margin-bottom:4px;">Cash in savings</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">Dollar weakening = guaranteed real loss. Sitting in cash through this cycle is a slow bleed.</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-surface);border-radius:var(--radius);">
+            <div style="font-size:13px;font-weight:600;color:var(--red);margin-bottom:4px;">Growth stocks (no real assets)</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">When cost of capital rises, high-multiple stocks with no tangible assets get repriced down sharply.</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-surface);border-radius:var(--radius);">
+            <div style="font-size:13px;font-weight:600;color:var(--red);margin-bottom:4px;">60/40 stock-bond portfolio</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">Designed for slow-growth, low-inflation, stable-dollar world. That world may no longer exist.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="border-left:3px solid var(--green);border-radius:0 var(--radius-lg) var(--radius-lg) 0;">
+        <div class="section-heading">What benefits from the sequence</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+          <div style="padding:12px;background:var(--bg-surface);border-radius:var(--radius);">
+            <div style="font-size:11px;font-weight:700;color:var(--amber);margin-bottom:2px;text-transform:uppercase;letter-spacing:0.05em;">Wave 1</div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Gold & commodities</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">Things that can't be printed. Priced in dollars with real-world scarcity. Move first when inflation fear rises.</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-surface);border-radius:var(--radius);">
+            <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:2px;text-transform:uppercase;letter-spacing:0.05em;">Wave 2</div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Dollar-hedge assets</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">Foreign assets, non-dollar denominated holdings, and anything that generates income as the currency weakens.</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-surface);border-radius:var(--radius);">
+            <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:2px;text-transform:uppercase;letter-spacing:0.05em;">Wave 3</div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Hard assets & producers</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">Real estate, mining stocks, energy producers, infrastructure. Revenue rises with inflation; debt stays fixed in the weakening dollar.</div>
+          </div>
+          <div style="padding:12px;background:var(--bg-surface);border-radius:var(--radius);">
+            <div style="font-size:11px;font-weight:700;color:var(--purple);margin-bottom:2px;text-transform:uppercase;letter-spacing:0.05em;">Wave 4</div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px;">Truly scarce assets</div>
+            <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">Bitcoin (fixed 21M supply), select equities with pricing power. Captures the full liquidity wave at the end of the sequence.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-heading">The key question for your portfolio</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--bg-surface);border-radius:var(--radius);">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--amber-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--amber-dark);flex-shrink:0;">1</div>
+            <div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">Do you own anything that benefits from Wave 1?</div><div style="font-size:12px;color:var(--text-muted);">Gold, commodities, things that move first when inflation rises.</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--bg-surface);border-radius:var(--radius);">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--blue-dark);flex-shrink:0;">2</div>
+            <div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">Do you own anything that benefits from a weakening dollar?</div><div style="font-size:12px;color:var(--text-muted);">Foreign assets, non-USD income, inflation-linked instruments.</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--bg-surface);border-radius:var(--radius);">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--green-dark);flex-shrink:0;">3</div>
+            <div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">Do you own hard assets or commodity producers?</div><div style="font-size:12px;color:var(--text-muted);">Real estate, mining stocks, energy producers, infrastructure.</div></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:12px;padding:12px;background:var(--bg-surface);border-radius:var(--radius);">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--purple-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--purple-dark);flex-shrink:0;">4</div>
+            <div><div style="font-size:13px;font-weight:600;margin-bottom:2px;">Do you hold any truly scarce assets like Bitcoin?</div><div style="font-size:12px;color:var(--text-muted);">Fixed supply, cannot be diluted, captures the final liquidity wave.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <strong>This is not financial advice.</strong> This document summarizes the analysis presented in a video about historical financial patterns. Past patterns do not guarantee future results. The timing, magnitude, and even occurrence of these waves depends on many variables including geopolitical outcomes, central bank decisions, and economic conditions that cannot be predicted with certainty. Consult a licensed financial advisor before making investment decisions.
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container">
+    Based on analysis from "The 50-Year Financial Turning Point" video &nbsp;|&nbsp; Document generated April 2026 &nbsp;|&nbsp; Not financial advice
+  </div>
+</footer>
+
+<script>
+  // ── Tab navigation ──
+  function showSection(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sec-' + id).classList.add('active');
+    btn.classList.add('active');
+    if (id === 'timeline' && !tlChart) buildTlChart('base');
+    if (id === 'history' && !histChart) buildHistChart();
+    if (id === 'overview' && !overviewChart) buildOverviewChart();
+  }
+
+  // ── Wave tabs ──
+  function showWave(n) {
+    document.querySelectorAll('.wave-pill').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.wave-detail').forEach(d => d.classList.remove('active'));
+    document.querySelector('.wave-pill[data-wave="' + n + '"]').classList.add('active');
+    document.getElementById('wave-' + n).classList.add('active');
+  }
+
+  // ── Overview chart ──
+  let overviewChart = null;
+  function buildOverviewChart() {
+    const labels = ['M0','M3','M6','M9','M12','M18','M24','M30','M36'];
+    overviewChart = new Chart(document.getElementById('overviewChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Gold', data: [100,118,138,160,182,210,230,248,260], borderColor: '#EF9F27', borderWidth: 2.5, pointRadius: 3, tension: 0.4, fill: false },
+          { label: 'Dollar', data: [100,105,109,106,99,88,82,79,76], borderColor: '#378ADD', borderWidth: 2, borderDash: [4,3], pointRadius: 3, tension: 0.4, fill: false },
+          { label: 'Hard assets', data: [100,100,102,108,118,142,168,200,220], borderColor: '#1D9E75', borderWidth: 2, borderDash: [6,3], pointRadius: 3, tension: 0.4, fill: false },
+          { label: 'Risk/BTC', data: [100,98,100,104,115,142,195,280,380], borderColor: '#7F77DD', borderWidth: 2.5, borderDash: [2,2], pointRadius: 3, tension: 0.4, fill: false },
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+        scales: {
+          x: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { font: { size: 11 } } },
+          y: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  // ── Timeline chart ──
+  let tlChart = null;
+  const scenarios = {
+    fast: {
+      waves: [
+        { name: 'Wave 1', start: 0, end: 6,  startLabel: 'Apr 2026', endLabel: 'Oct 2026', color: '#EF9F27', peak: '+150–300%', key: 'Gold & commodities peak early; oil spike acute and swift' },
+        { name: 'Wave 2', start: 3, end: 9,  startLabel: 'Jul 2026', endLabel: 'Jan 2027', color: '#378ADD', peak: 'DXY −15 to −20%', key: 'Fed emergency cuts; dollar rolls over fast' },
+        { name: 'Wave 3', start: 6, end: 14, startLabel: 'Oct 2026', endLabel: 'Jun 2027', color: '#1D9E75', peak: '+60–90%', key: 'Real estate & miners accelerate' },
+        { name: 'Wave 4', start: 10, end: 20, startLabel: 'Feb 2027', endLabel: 'Dec 2027', color: '#7F77DD', peak: '+300–500%', key: 'Liquidity surge; Bitcoin explosive move' },
+      ]
+    },
+    base: {
+      waves: [
+        { name: 'Wave 1', start: 0,  end: 9,  startLabel: 'Apr 2026', endLabel: 'Jan 2027', color: '#EF9F27', peak: '+80–120%', key: 'Gold rebounds and grinds higher; commodities firm' },
+        { name: 'Wave 2', start: 6,  end: 15, startLabel: 'Oct 2026', endLabel: 'Jul 2027', color: '#378ADD', peak: 'DXY −18 to −25%', key: 'Fed pivots; QE restarts; dollar weakens steadily' },
+        { name: 'Wave 3', start: 12, end: 24, startLabel: 'Apr 2027', endLabel: 'Apr 2028', color: '#1D9E75', peak: '+70–100%', key: 'Real estate bottoms; mining & energy stocks run hard' },
+        { name: 'Wave 4', start: 18, end: 30, startLabel: 'Oct 2027', endLabel: 'Oct 2028', color: '#7F77DD', peak: '+400–1000%', key: 'Full liquidity wave; Bitcoin leads; broad equities rise' },
+      ]
+    },
+    slow: {
+      waves: [
+        { name: 'Wave 1', start: 0,  end: 15, startLabel: 'Apr 2026', endLabel: 'Jul 2027', color: '#EF9F27', peak: '+80–120%', key: 'Gold volatile but trending up; oil shock prolonged by stagflation' },
+        { name: 'Wave 2', start: 9,  end: 21, startLabel: 'Jan 2027', endLabel: 'Jan 2028', color: '#378ADD', peak: 'DXY −20 to −30%', key: 'Fed reluctant to ease due to inflation — delayed pivot' },
+        { name: 'Wave 3', start: 18, end: 33, startLabel: 'Oct 2027', endLabel: 'Jan 2029', color: '#1D9E75', peak: '+100–130%', key: 'Decade-long hard asset bull market begins slowly' },
+        { name: 'Wave 4', start: 27, end: 42, startLabel: 'Jul 2028', endLabel: 'Oct 2029', color: '#7F77DD', peak: '+200–600%', key: 'Delayed but powerful liquidity wave when it finally comes' },
+      ]
+    }
+  };
+
+  function buildTlChart(s) {
+    const sc = scenarios[s];
+    const maxM = Math.max(...sc.waves.map(w => w.end)) + 2;
+    const labels = Array.from({length: maxM + 1}, (_, i) => 'M' + i);
+    if (tlChart) { tlChart.destroy(); tlChart = null; }
+    tlChart = new Chart(document.getElementById('tlChart'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: sc.waves.map(w => ({
+          label: w.name,
+          data: labels.map((_, i) => (i >= w.start && i <= w.end) ? 1 : 0),
+          backgroundColor: w.color + 'cc', borderColor: w.color,
+          borderWidth: 1, borderSkipped: false, borderRadius: 3,
+        }))
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: items => sc.waves[items[0].datasetIndex].name,
+              label: item => {
+                const w = sc.waves[item.datasetIndex];
+                return [` ${w.startLabel} → ${w.endLabel}`, ` Peak est: ${w.peak}`];
+              }
+            }
+          }
+        },
+        scales: {
+          x: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { font: { size: 11 }, callback: v => v % 3 === 0 ? 'M' + v : '', autoSkip: false, maxRotation: 0 }, max: maxM },
+          y: { grid: { display: false }, ticks: { font: { size: 12 } } }
+        }
+      }
+    });
+    buildTlCards(s);
+  }
+
+  function buildTlCards(s) {
+    const sc = scenarios[s];
+    document.getElementById('tl-cards').innerHTML = sc.waves.map(w => `
+      <div class="tl-row">
+        <div class="tl-left">
+          <div class="tl-dot" style="background:${w.color}"></div>
+          <div>
+            <div class="tl-name">${w.name}</div>
+            <div class="tl-dates">${w.startLabel} → ${w.endLabel} (M${w.start}–M${w.end})</div>
+          </div>
+        </div>
+        <div class="tl-right">
+          <div class="tl-peak-label">Est. peak move</div>
+          <div class="tl-peak" style="color:${w.color}">${w.peak}</div>
+        </div>
+        <div class="tl-key">${w.key}</div>
+      </div>
+    `).join('');
+  }
+
+  function setScenario(s, btn) {
+    document.querySelectorAll('.scen-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    buildTlChart(s);
+  }
+
+  // ── Historical chart ──
+  let histChart = null;
+  function buildHistChart() {
+    const labels = ['Drop','M1','M2','M3','M6','M9','M12','M15','M18','M24','M36'];
+    histChart = new Chart(document.getElementById('histChart'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: '1973 (+117%)', data: [71,72,75,80,90,105,118,130,148,158,null], borderColor: '#888780', borderWidth: 2, borderDash: [5,3], pointRadius: 3, tension: 0.4, fill: false },
+          { label: '1978 (+300%)', data: [78,80,88,105,150,210,300,null,null,null,null], borderColor: '#378ADD', borderWidth: 2, pointRadius: 3, tension: 0.4, fill: false },
+          { label: '2008 (+180%)', data: [66,68,72,78,88,100,115,130,148,168,180], borderColor: '#1D9E75', borderWidth: 2, borderDash: [4,2], pointRadius: 3, tension: 0.4, fill: false },
+          { label: '2026 (active)', data: [75,78,null,null,null,null,null,null,null,null,null], borderColor: '#EF9F27', borderWidth: 2.5, pointRadius: 4, tension: 0.4, fill: false },
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+        scales: {
+          x: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { font: { size: 11 } } },
+          y: { grid: { color: 'rgba(128,128,128,0.1)' }, ticks: { font: { size: 11 }, callback: v => v }, title: { display: true, text: 'Indexed (100 = pre-drop high)', font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  // Init overview chart on load
+  window.addEventListener('load', () => buildOverviewChart());
+</script>
+</body>
+</html>
